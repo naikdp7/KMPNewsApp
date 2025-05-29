@@ -1,6 +1,6 @@
 package com.kmp.newsapp.util
 
-import com.kmp.newsapp.exception.AppError
+import exception.AppError
 
 sealed class Resource<T>(
     val status: Status,

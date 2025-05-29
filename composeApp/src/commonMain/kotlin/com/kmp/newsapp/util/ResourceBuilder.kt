@@ -2,7 +2,7 @@ package com.kmp.newsapp.util
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import com.kmp.newsapp.exception.AppError
+import exception.AppError
 
 @Composable
 fun <T> ResourceBuilder(

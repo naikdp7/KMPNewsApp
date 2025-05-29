@@ -1,5 +1,6 @@
 package network
 
+import exception.AppError
 import exception.AppErrorCode
 import io.ktor.client.call.NoTransformationFoundException
 import io.ktor.client.call.body
@@ -14,19 +15,19 @@ suspend inline fun <reified T> safeCall(
     val response = try {
         execute()
     } catch (e: SocketTimeoutException) {
-        throw NetworkError(
+        throw AppError(
             message = "Request timeout",
             appErrorCode = AppErrorCode.RequestTimeOutError,
             throwable = e
         )
     } catch (e: UnresolvedAddressException) {
-        throw NetworkError(
+        throw AppError(
             message = "No Internet Connection",
             appErrorCode = AppErrorCode.NoInternetError,
             throwable = e
         )
     } catch (e: Exception) {
-        throw NetworkError(
+        throw AppError(
             message = "Something went wrong",
             appErrorCode = AppErrorCode.SomethingWentWrongError,
             throwable = e
@@ -44,7 +45,7 @@ suspend inline fun <reified T> responseToResult(
             try {
                 response.body<T>()
             } catch (e: NoTransformationFoundException) {
-                throw NetworkError(
+                throw AppError(
                     message = "Serialization error",
                     appErrorCode = AppErrorCode.SerializationError,
                     throwable = e
@@ -52,22 +53,22 @@ suspend inline fun <reified T> responseToResult(
             }
         }
 
-        408 -> throw NetworkError(
+        408 -> throw AppError(
             message = "Request timeout",
             appErrorCode = AppErrorCode.RequestTimeOutError
         )
 
-        429 -> throw NetworkError(
+        429 -> throw AppError(
             message = "Too many requests",
             appErrorCode = AppErrorCode.TooManyRequestsError
         )
 
-        in 500..599 -> throw NetworkError(
+        in 500..599 -> throw AppError(
             message = "Server error",
             appErrorCode = AppErrorCode.ServerError
         )
 
-        else -> throw NetworkError(
+        else -> throw AppError(
             message = "Unknown error",
             appErrorCode = AppErrorCode.UnknownError
         )
