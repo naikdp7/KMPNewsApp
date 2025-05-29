@@ -23,8 +23,7 @@ A cross-platform mobile app built with Kotlin Multiplatform and Jetpack Compose.
 | ![](assets/android/android_4.png) | ![](assets/android/android_5.png) |
 
 ### 🎥 Demo Video
-
-<video src="assets/android/android_video.webm" controls width="100%"></video>
+[![Watch the video](assets/ios/thumb.jpg)](assets/android/android_video.webm)
 
 ---
 
@@ -42,7 +41,7 @@ A cross-platform mobile app built with Kotlin Multiplatform and Jetpack Compose.
 
 ### 🎥 Demo Video
 
-<video src="assets/ios/ios_ios_video.mp4" controls width="100%"></video>
+[![Watch the video](assets/ios/thumb.jpg)](assets/ios/ios_video.mp4)
 
 ## 📦 Modules Overview
 
