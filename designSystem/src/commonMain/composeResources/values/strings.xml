@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<resources>
+    <string name="news_node">NewsNode</string>
+    <string name="browse">Browse</string>
+    <string name="discoverThingsOfThisWorld">Discover things of this world</string>
+    <string name="search">Search</string>
+    <string name="bookmarks">Bookmarks</string>
+    <string name="savedArticles">Saved articles to the library</string>
+    <string name="recommendedForYou">Recommended for you</string>
+</resources>
