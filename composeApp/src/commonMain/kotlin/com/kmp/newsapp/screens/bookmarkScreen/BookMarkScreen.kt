@@ -25,32 +25,34 @@ import h1SemiBold
 import h4Normal
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.getKoin
 import secondaryMedium
 import tertiaryMedium
+import usecase.news.ListenBookmarkUpdateUseCase
 
-object BookMarkScreen : BaseTabScreen<BookMarkViewModel>() {
-    override val key: ScreenKey
-        get() = "BookMarkScreenKey"
-
-    @Composable
-    override fun initViewModel(): BookMarkViewModel {
-        val viewModel = currentNavigator().getNavigatorScreenModel<BookMarkViewModel>()
-        return viewModel
-    }
+class BookMarkScreen(
+    private val bookMarkViewModel: BookMarkViewModel,
+) : BaseTabScreen<BookMarkViewModel>() {
+    override fun initViewModel(): BookMarkViewModel = bookMarkViewModel
 
     @Composable
-    override fun buildView(viewModel: BookMarkViewModel, paddingValues: PaddingValues?) {
+    override fun buildView(
+        viewModel: BookMarkViewModel,
+        paddingValues: PaddingValues?,
+    ) {
         Column(
-            modifier = Modifier.padding(
-                start = 20.dp, top = 28.dp
-            ).fillMaxWidth(
-            )
-                .fillMaxHeight()
+            modifier =
+                Modifier
+                    .padding(
+                        start = 20.dp,
+                        top = 28.dp,
+                    ).fillMaxWidth()
+                    .fillMaxHeight(),
         ) {
             Text(
                 text = stringResource(ResourceWrapper.StringResource.bookmarks),
                 color = secondaryMedium(),
-                style = h1SemiBold()
+                style = h1SemiBold(),
             )
             Box(modifier = Modifier.padding(top = 8.dp))
             Text(
@@ -80,11 +82,9 @@ object BookMarkScreen : BaseTabScreen<BookMarkViewModel>() {
                             }
                         }
                     }
-                }
+                },
             )
-
         }
-
     }
 
     override val options: TabOptions
@@ -95,7 +95,10 @@ object BookMarkScreen : BaseTabScreen<BookMarkViewModel>() {
             return TabOptions(
                 index = 1u,
                 title = title,
-                icon = painterResource(ResourceWrapper.DrawableResource.bookmark)
+                icon = painterResource(ResourceWrapper.DrawableResource.bookmark),
             )
         }
+
+    @Composable
+    override fun Content() = content()
 }

@@ -15,22 +15,29 @@ import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.Tab
 import cafe.adriel.voyager.navigator.tab.TabNavigator
 import com.kmp.newsapp.base.BaseScreen
-import com.kmp.newsapp.screens.bookmarkScreen.BookMarkScreen
 import com.kmp.newsapp.homeScreen.HomeScreen
+import com.kmp.newsapp.homeScreen.HomeViewModel
+import com.kmp.newsapp.screens.bookmarkScreen.BookMarkScreen
+import com.kmp.newsapp.screens.bookmarkScreen.BookMarkViewModel
 import com.kmp.newsapp.util.currentNavigator
+import org.koin.compose.getKoin
 import primaryMedium
 import tertiaryMedium
+import usecase.news.GetNewsUseCase
+import usecase.news.GetRecommendedNewsUseCase
+import usecase.news.GetUpdatedNewsUseCase
 import white
 
-class DashboardScreen : BaseScreen<DashboardViewModel>() {
-    @Composable
-    override fun initViewModel(): DashboardViewModel {
-        val viewModel = currentNavigator().getNavigatorScreenModel<DashboardViewModel>()
-        return viewModel
-    }
+class DashboardScreen(
+    private val dashboardViewModel: DashboardViewModel,
+) : BaseScreen<DashboardViewModel>() {
+    override fun initViewModel(): DashboardViewModel = dashboardViewModel
 
     @Composable
-    override fun buildView(viewModel: DashboardViewModel, paddingValues: PaddingValues?) {
+    override fun buildView(
+        viewModel: DashboardViewModel,
+        paddingValues: PaddingValues?,
+    ) {
         val tabNavigator = LocalTabNavigator.current
         val currentTab = tabNavigator.current
         currentTab.Content()
@@ -38,29 +45,38 @@ class DashboardScreen : BaseScreen<DashboardViewModel>() {
 
     @Composable
     override fun initTabNavigator(contentTab: @Composable (tabNavigator: TabNavigator) -> Unit) {
-        TabNavigator(HomeScreen) {
+        var koin = getKoin()
+        TabNavigator(
+            HomeScreen(
+                homeViewModel =
+                    HomeViewModel(
+                        koin.get<GetNewsUseCase>(),
+                        koin.get<GetRecommendedNewsUseCase>(),
+                        koin.get<GetUpdatedNewsUseCase>(),
+                    ),
+            ),
+        ) {
             contentTab(it)
         }
     }
 
-    override fun shouldWrapWithTabNavigator(): Boolean {
-        return true
-    }
+    override fun shouldWrapWithTabNavigator(): Boolean = true
 
     @Composable
     override fun bottomBar(tabNavigator: TabNavigator?): @Composable () -> Unit {
-        val screenConfiguration=ScreenConfiguration()
+        val screenConfiguration = ScreenConfiguration()
 
         return {
             Box(
-                modifier = Modifier.padding(
-                    bottom = screenConfiguration.bottomPaddingDp // Adjust as needed for your layout
-                )
-            ){
+                modifier =
+                    Modifier.padding(
+                        bottom = screenConfiguration.bottomPaddingDp, // Adjust as needed for your layout
+                    ),
+            ) {
                 BottomNavigation(
-                    backgroundColor = white()
+                    backgroundColor = white(),
                 ) {
-                    listOf(HomeScreen, BookMarkScreen).forEach { tab ->
+                    listOf(HomeScreen(getKoin().get<HomeViewModel>()), BookMarkScreen(getKoin().get<BookMarkViewModel>())).forEach { tab ->
                         TabNavigationItem(tab, tabNavigator)
                     }
                 }
@@ -68,9 +84,13 @@ class DashboardScreen : BaseScreen<DashboardViewModel>() {
         }
     }
 
+    @Suppress("ktlint:standard:function-naming")
     @Composable
-    private fun RowScope.TabNavigationItem(tab: Tab, tabNavigator: TabNavigator?) {
-        val options = tab.options  // inside composable, this is valid now
+    private fun RowScope.TabNavigationItem(
+        tab: Tab,
+        tabNavigator: TabNavigator?,
+    ) {
+        val options = tab.options // inside composable, this is valid now
         BottomNavigationItem(
             selectedContentColor = primaryMedium(),
             unselectedContentColor = tertiaryMedium(),
@@ -80,10 +100,10 @@ class DashboardScreen : BaseScreen<DashboardViewModel>() {
                 options.icon?.let {
                     Icon(
                         painter = it,
-                        contentDescription = options.title
+                        contentDescription = options.title,
                     )
                 }
-            }
+            },
         )
     }
 }

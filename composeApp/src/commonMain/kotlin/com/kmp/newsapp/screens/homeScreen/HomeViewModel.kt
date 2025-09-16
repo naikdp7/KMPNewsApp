@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.util.fastFirst
+import androidx.lifecycle.viewModelScope
 import cafe.adriel.voyager.core.model.screenModelScope
 import com.kmp.newsapp.base.BaseScreenViewModel
 import com.kmp.newsapp.model.CategoryModel
@@ -48,26 +49,27 @@ class HomeViewModel(
         lazyRowScrollOffset = state.firstVisibleItemScrollOffset
     }
 
-    fun getScrollState(): LazyListState {
-        return LazyListState(
+    fun getScrollState(): LazyListState =
+        LazyListState(
             firstVisibleItemIndex = lazyRowScrollIndex,
-            firstVisibleItemScrollOffset = lazyRowScrollOffset
+            firstVisibleItemScrollOffset = lazyRowScrollOffset,
         )
-    }
 
     init {
-        _categoriesState.value = listOf(
-            CategoryModel.Business,
-            CategoryModel.Entertainment,
-            CategoryModel.General,
-            CategoryModel.Health,
-            CategoryModel.Science,
-            CategoryModel.Sports,
-            CategoryModel.Technology
-        )
-        _categoryChipModels.value = _categoriesState.value.mapIndexed { index, it ->
-            AppChipViewModel(label = it.displayValue(), isSelected = index == 0, value = it.value)
-        }
+        _categoriesState.value =
+            listOf(
+                CategoryModel.Business,
+                CategoryModel.Entertainment,
+                CategoryModel.General,
+                CategoryModel.Health,
+                CategoryModel.Science,
+                CategoryModel.Sports,
+                CategoryModel.Technology,
+            )
+        _categoryChipModels.value =
+            _categoriesState.value.mapIndexed { index, it ->
+                AppChipViewModel(label = it.displayValue(), isSelected = index == 0, value = it.value)
+            }
         getNews(_categoriesState.value.first().value)
         getRecommendedNews()
     }
@@ -83,13 +85,13 @@ class HomeViewModel(
     }
 
     private fun getNews(categoryValue: String = _categoryChipModels.value.fastFirst { it.isSelected.value }.value) {
-        screenModelScope.launch {
+        viewModelScope.launch {
             val params = GetNewsUseCaseParam(categoryValue)
             RequestManager(
                 params = params,
                 createCall = {
                     getNewsUseCase.execute(param = params)
-                }
+                },
             ).resource.collect {
                 _newsListState.value = it
             }
@@ -97,13 +99,13 @@ class HomeViewModel(
     }
 
     fun getUpdatedNews(categoryValue: String = _categoryChipModels.value.fastFirst { it.isSelected.value }.value) {
-        screenModelScope.launch {
+        viewModelScope.launch {
             val params = GetUpdatedNewsUseCaseParam(categoryValue)
             RequestManager(
                 params = params,
                 createCall = {
                     getUpdatedNewsUseCase.execute(param = params)
-                }
+                },
             ).resource.collect {
                 _newsListState.value = it
             }
@@ -111,13 +113,13 @@ class HomeViewModel(
     }
 
     private fun getRecommendedNews(categoryValue: String = _categoryChipModels.value.random().value) {
-        screenModelScope.launch {
+        viewModelScope.launch {
             val params = GetRecommendedNewsUseCaseParam(categoryValue)
             RequestManager(
                 params = params,
                 createCall = {
                     getRecommendedNewsUseCase.execute(param = params)
-                }
+                },
             ).resource.collect {
                 _recommendedNewsState.value = it
             }
@@ -127,30 +129,35 @@ class HomeViewModel(
     fun updateNewsModel(newsModel: NewsModel) {
         val currentList = (_newsListState.value as? Resource.Success)?.data ?: return
 
-        val updatedList = currentList.map {
-            if (it.id == newsModel.id) {
-                // 🔁 Create a new instance with updated data
-                it.copy(isBookMarked = !it.isBookMarked)
-            } else {
-                it
+        val updatedList =
+            currentList.map {
+                if (it.id == newsModel.id) {
+                    // 🔁 Create a new instance with updated data
+                    it.copy(isBookMarked = !it.isBookMarked)
+                } else {
+                    it
+                }
             }
-        }
 
         _newsListState.value = Resource.success(updatedList)
     }
 
     fun navigateToNewsDetailScreen(newsModel: NewsModel) {
-        screenModelScope.launch {
+        viewModelScope.launch {
             primaryStateFlow.emit(
                 NavigateToNewsDetailScreen(
-                    newsDetailScreenConfiguration = NewsDetailScreenConfiguration(
-                        newsModel = newsModel.copy(
-                            category = _categoryChipModels.value.firstOrNull {
-                                it.isSelected.value
-                            }?.value ?: categoriesState.value.first().value
-                        )
-                    )
-                )
+                    newsDetailScreenConfiguration =
+                        NewsDetailScreenConfiguration(
+                            newsModel =
+                                newsModel.copy(
+                                    category =
+                                        _categoryChipModels.value
+                                            .firstOrNull {
+                                                it.isSelected.value
+                                            }?.value ?: categoriesState.value.first().value,
+                                ),
+                        ),
+                ),
             )
         }
     }

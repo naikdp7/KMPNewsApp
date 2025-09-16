@@ -58,25 +58,24 @@ import tertiaryMedium
 import usecase.news.UpdateBookmarkUseCase
 import white
 
-object HomeScreen : BaseTabScreen<HomeViewModel>() {
-
-    override val key: ScreenKey
-        get() = "HomeScreenKey"
-
-    @Composable
-    override fun initViewModel(): HomeViewModel {
-        val viewModel = currentNavigator().getNavigatorScreenModel<HomeViewModel>()
-        return viewModel
-    }
+class HomeScreen(
+    private val homeViewModel: HomeViewModel,
+) : BaseTabScreen<HomeViewModel>() {
+    override fun initViewModel(): HomeViewModel = homeViewModel
 
     @Composable
-    override fun buildView(viewModel: HomeViewModel, paddingValues: PaddingValues?) {
+    override fun buildView(
+        viewModel: HomeViewModel,
+        paddingValues: PaddingValues?,
+    ) {
         LazyColumn(
-            modifier = Modifier.padding(
-                start = 20.dp, top = 28.dp
-            ).fillMaxWidth(
-            )
-                .fillMaxHeight()
+            modifier =
+                Modifier
+                    .padding(
+                        start = 20.dp,
+                        top = 28.dp,
+                    ).fillMaxWidth()
+                    .fillMaxHeight(),
         ) {
             item {
                 ScreenTitle()
@@ -90,11 +89,11 @@ object HomeScreen : BaseTabScreen<HomeViewModel>() {
                 TopHeadLinesCategory(viewModel)
                 Box(modifier = Modifier.padding(top = 48.dp))
                 val newsData = viewModel.newsListState.value.data
-                if(!newsData.isNullOrEmpty()) {
+                if (!newsData.isNullOrEmpty()) {
                     Text(
                         text = stringResource(ResourceWrapper.StringResource.recommendedForYou),
                         color = secondaryMedium(),
-                        style = h3SemiBold()
+                        style = h3SemiBold(),
                     )
                 }
             }
@@ -117,17 +116,19 @@ object HomeScreen : BaseTabScreen<HomeViewModel>() {
             return TabOptions(
                 index = 0u,
                 title = title,
-                icon = painterResource(ResourceWrapper.DrawableResource.home)
+                icon = painterResource(ResourceWrapper.DrawableResource.home),
             )
         }
 
+    @Composable
+    override fun Content() = content()
 
     @Composable
     fun ScreenTitle() {
         Text(
             text = stringResource(ResourceWrapper.StringResource.browse),
             color = secondaryMedium(),
-            style = h1SemiBold()
+            style = h1SemiBold(),
         )
     }
 
@@ -136,7 +137,7 @@ object HomeScreen : BaseTabScreen<HomeViewModel>() {
         Text(
             text = stringResource(ResourceWrapper.StringResource.discoverThingsOfThisWorld),
             color = tertiaryMedium(),
-            style = h4Normal()
+            style = h4Normal(),
         )
     }
 
@@ -147,10 +148,11 @@ object HomeScreen : BaseTabScreen<HomeViewModel>() {
             searchQuery = "",
             onValueChange = {
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .padding(end = 20.dp)
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .padding(end = 20.dp),
         )
     }
 
@@ -162,7 +164,7 @@ object HomeScreen : BaseTabScreen<HomeViewModel>() {
                 Box(modifier = Modifier.padding(end = 8.dp)) {
                     AppChip(viewModel = category, onClick = {
                         viewModel.onCategoryUpdated(
-                            category
+                            category,
                         )
                     })
                 }
@@ -170,12 +172,12 @@ object HomeScreen : BaseTabScreen<HomeViewModel>() {
         }
     }
 
-
     @Composable
     fun TopHeadLinesCategory(viewModel: HomeViewModel) {
-        val listState = remember {
-            viewModel.getScrollState()
-        }
+        val listState =
+            remember {
+                viewModel.getScrollState()
+            }
 
         // Save scroll state when user scrolls
         LaunchedEffect(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset) {
@@ -203,7 +205,7 @@ object HomeScreen : BaseTabScreen<HomeViewModel>() {
                         })
                     }
                 }
-            }
+            },
         )
     }
 }
@@ -215,64 +217,75 @@ fun NewsItem(
     onBookMarkUpdated: (NewsModel) -> Unit = {},
 ) {
     val koin = getKoin()
-    val viewModel = remember {
-        NewsItemViewModel(
-            koin.get<UpdateBookmarkUseCase>()
-        )
-    }
+    val viewModel =
+        remember {
+            NewsItemViewModel(
+                koin.get<UpdateBookmarkUseCase>(),
+            )
+        }
     val screenConfiguration = ScreenConfiguration()
     val screenWidth = screenConfiguration.screenWidthDp.dp
     val screenHeight = screenConfiguration.screenWidthDp.dp
     Box(
-        modifier = Modifier
-            .padding(end = 8.dp)
-            .size(
-                width = screenWidth * 0.7f,
-                height = screenHeight * 0.7f
-            ) // Square with 50% of screen width
-            .clip(RoundedCornerShape(16.dp)).clickable(onClick = {
-                onItemClick(newsModel)
-            })
-
+        modifier =
+            Modifier
+                .padding(end = 8.dp)
+                .size(
+                    width = screenWidth * 0.7f,
+                    height = screenHeight * 0.7f,
+                ) // Square with 50% of screen width
+                .clip(RoundedCornerShape(16.dp))
+                .clickable(onClick = {
+                    onItemClick(newsModel)
+                }),
     ) {
         Image(
             painter = rememberAsyncImagePainter(newsModel.urlToImage),
             contentDescription = "Top Headlines",
             contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight()
-                .clip(RoundedCornerShape(16.dp))
-                .background(Color.Black)
-                .alpha(0.5f)
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.Black)
+                    .alpha(0.5f),
         )
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight()
-                .padding(24.dp)
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+                    .padding(24.dp),
         ) {
             ResourceBuilder(
                 resource = viewModel.updateBookmarkState.collectAsStateWithLifecycle(),
                 onNone = {
                     Box(
-                        modifier = Modifier.align(
-                            Alignment.End
-                        ).clickable(onClick = {
-                            val updatedNewsModel = newsModel.copy(
-                                isBookMarked = !newsModel.isBookMarked
-                            )
-                            viewModel.updateBookMark(
-                                updatedNewsModel
-                            )
-                        })
+                        modifier =
+                            Modifier
+                                .align(
+                                    Alignment.End,
+                                ).clickable(onClick = {
+                                    val updatedNewsModel =
+                                        newsModel.copy(
+                                            isBookMarked = !newsModel.isBookMarked,
+                                        )
+                                    viewModel.updateBookMark(
+                                        updatedNewsModel,
+                                    )
+                                }),
                     ) {
                         Image(
-                            painter = painterResource(if (newsModel.isBookMarked) ResourceWrapper.DrawableResource.bookmarkFilled else ResourceWrapper.DrawableResource.bookmark),
+                            painter =
+                                painterResource(
+                                    if (newsModel.isBookMarked) ResourceWrapper.DrawableResource.bookmarkFilled else ResourceWrapper.DrawableResource.bookmark,
+                                ),
                             contentDescription = "BookMark",
-                            colorFilter = ColorFilter.tint(
-                                white(),
-                            )
+                            colorFilter =
+                                ColorFilter.tint(
+                                    white(),
+                                ),
                         )
                     }
                 },
@@ -286,22 +299,28 @@ fun NewsItem(
                 onSuccess = {
                     onBookMarkUpdated(it)
                     Box(
-                        modifier = Modifier.align(
-                            Alignment.End
-                        ).clickable(onClick = {
-                            viewModel.updateBookMark(
-                                it.copy(
-                                    isBookMarked = !it.isBookMarked
-                                )
-                            )
-                        })
+                        modifier =
+                            Modifier
+                                .align(
+                                    Alignment.End,
+                                ).clickable(onClick = {
+                                    viewModel.updateBookMark(
+                                        it.copy(
+                                            isBookMarked = !it.isBookMarked,
+                                        ),
+                                    )
+                                }),
                     ) {
                         Image(
-                            painter = painterResource(if (it.isBookMarked) ResourceWrapper.DrawableResource.bookmarkFilled else ResourceWrapper.DrawableResource.bookmark),
+                            painter =
+                                painterResource(
+                                    if (it.isBookMarked) ResourceWrapper.DrawableResource.bookmarkFilled else ResourceWrapper.DrawableResource.bookmark,
+                                ),
                             contentDescription = "BookMark",
-                            colorFilter = ColorFilter.tint(
-                                white(),
-                            )
+                            colorFilter =
+                                ColorFilter.tint(
+                                    white(),
+                                ),
                         )
                     }
                 },
@@ -313,12 +332,10 @@ fun NewsItem(
                         text = newsModel.title,
                         color = Color.White,
                         style = h4SemiBold(),
-                        textAlign = TextAlign.Start
+                        textAlign = TextAlign.Start,
                     )
                 }
-
             }
         }
     }
 }
-

@@ -13,7 +13,10 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material.FabPosition
 import androidx.compose.material.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -24,20 +27,30 @@ import cafe.adriel.voyager.navigator.tab.CurrentTab
 import cafe.adriel.voyager.navigator.tab.TabNavigator
 import kotlinx.coroutines.flow.distinctUntilChanged
 
-
-abstract class BaseScreen<VM : BaseScreenViewModel> : Screen {
-
-    override val key: ScreenKey
-        get() = uniqueScreenKey
-
-    @Composable
+abstract class BaseScreen<VM : BaseScreenViewModel> {
     abstract fun initViewModel(): VM
 
+    private lateinit var viewModel: VM
+
     @Composable
-    override fun Content() {
-        val viewModel = initViewModel()
-        viewModel.primaryState.distinctUntilChanged().collectAsState(initial = null).value?.call()
-        viewModel.clearPrimaryState()
+    fun content() {
+        LaunchedEffect(Unit) {
+            onAttach()
+        }
+
+        DisposableEffect(Unit) {
+            onDispose {
+                onDestroy()
+            }
+        }
+
+        viewModel = remember { initViewModel() }
+
+        viewModel.primaryState
+            .distinctUntilChanged()
+            .collectAsState(initial = null)
+            .value
+            ?.call()
         shouldWrapWithTabNavigator().let {
             if (it) {
                 initTabNavigator { tabNavigator ->
@@ -68,43 +81,39 @@ abstract class BaseScreen<VM : BaseScreenViewModel> : Screen {
 
     @Composable
     open fun initTabNavigator(contentTab: @Composable (tabNavigator: TabNavigator) -> Unit) {
-
     }
 
-    open fun shouldWrapWithTabNavigator(): Boolean {
-        return false
+    open fun shouldWrapWithTabNavigator(): Boolean = false
+
+    open fun onAttach() {
     }
 
-    @Composable
-    open fun topBar(): @Composable () -> Unit {
-        return {}
-    }
-
-    @Composable
-    open fun bottomBar(tabNavigator: TabNavigator?): @Composable () -> Unit {
-        return { }
+    open fun onDestroy() {
     }
 
     @Composable
-    open fun floatingActionButton(): @Composable () -> Unit {
-        return {}
-    }
+    open fun topBar(): @Composable () -> Unit = {}
 
     @Composable
-    open fun isFloatingActionButtonDocked(): Boolean {
-        return false
-    }
+    open fun bottomBar(tabNavigator: TabNavigator?): @Composable () -> Unit = { }
 
     @Composable
-    open fun floatingActionButtonPosition(): FabPosition {
-        return if (isFloatingActionButtonDocked()) {
+    open fun floatingActionButton(): @Composable () -> Unit = {}
+
+    @Composable
+    open fun isFloatingActionButtonDocked(): Boolean = false
+
+    @Composable
+    open fun floatingActionButtonPosition(): FabPosition =
+        if (isFloatingActionButtonDocked()) {
             FabPosition.Center
         } else {
             FabPosition.End
         }
-    }
 
     @Composable
-    abstract fun buildView(viewModel: VM, paddingValues: PaddingValues?)
-
+    abstract fun buildView(
+        viewModel: VM,
+        paddingValues: PaddingValues?,
+    )
 }

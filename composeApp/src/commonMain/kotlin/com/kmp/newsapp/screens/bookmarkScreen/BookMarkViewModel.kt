@@ -1,5 +1,6 @@
 package com.kmp.newsapp.screens.bookmarkScreen
 
+import androidx.lifecycle.viewModelScope
 import cafe.adriel.voyager.core.model.screenModelScope
 import com.kmp.newsapp.base.BaseScreenViewModel
 import com.kmp.newsapp.model.CategoryModel
@@ -15,9 +16,9 @@ import model.NewsModel
 import usecase.news.ListenBookmarkUpdateUseCase
 import usecase.news.ListenBookmarkUpdateUseCaseParam
 
-class BookMarkViewModel(private val listenBookmarkUpdateUseCase: ListenBookmarkUpdateUseCase) :
-    BaseScreenViewModel() {
-
+class BookMarkViewModel(
+    private val listenBookmarkUpdateUseCase: ListenBookmarkUpdateUseCase,
+) : BaseScreenViewModel() {
     private val _bookMarksState = MutableStateFlow(Resource.none<List<NewsModel>>())
     val bookMarksState: StateFlow<Resource<List<NewsModel>>> = _bookMarksState.asStateFlow()
 
@@ -26,13 +27,13 @@ class BookMarkViewModel(private val listenBookmarkUpdateUseCase: ListenBookmarkU
     }
 
     private fun listenBookMarkUpdate() {
-        screenModelScope.launch {
+        viewModelScope.launch {
             val params = ListenBookmarkUpdateUseCaseParam()
             RequestManager(
                 params = params,
                 createCall = {
                     listenBookmarkUpdateUseCase.execute(param = params)
-                }
+                },
             ).resource.collect {
                 it.data?.collect { newsList ->
                     _bookMarksState.value = Resource.success(data = newsList)
@@ -44,13 +45,14 @@ class BookMarkViewModel(private val listenBookmarkUpdateUseCase: ListenBookmarkU
     }
 
     fun navigateToNewsDetailScreen(newsModel: NewsModel) {
-        screenModelScope.launch {
+        viewModelScope.launch {
             primaryStateFlow.emit(
                 NavigateToNewsDetailScreen(
-                    newsDetailScreenConfiguration = NewsDetailScreenConfiguration(
-                        newsModel = newsModel
-                    )
-                )
+                    newsDetailScreenConfiguration =
+                        NewsDetailScreenConfiguration(
+                            newsModel = newsModel,
+                        ),
+                ),
             )
         }
     }

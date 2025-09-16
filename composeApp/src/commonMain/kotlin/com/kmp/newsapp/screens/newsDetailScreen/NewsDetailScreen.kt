@@ -46,40 +46,46 @@ import org.koin.compose.getKoin
 import tertiaryDark
 import white
 
-class NewsDetailScreen(private val newsDetailScreenConfiguration: NewsDetailScreenConfiguration) :
-    BaseScreen<NewsDetailViewModel>() {
-    @Composable
-    override fun initViewModel(): NewsDetailViewModel {
-        val viewModel = currentNavigator().getNavigatorScreenModel<NewsDetailViewModel>()
-        return viewModel
-    }
+class NewsDetailScreen(
+    private val newsDetailScreenConfiguration: NewsDetailScreenConfiguration,
+    private val newsDetailViewModel: NewsDetailViewModel,
+) : BaseScreen<NewsDetailViewModel>() {
+    override fun initViewModel(): NewsDetailViewModel = newsDetailViewModel
 
     @Composable
-    override fun buildView(viewModel: NewsDetailViewModel, paddingValues: PaddingValues?) {
+    override fun buildView(
+        viewModel: NewsDetailViewModel,
+        paddingValues: PaddingValues?,
+    ) {
         Box(modifier = Modifier.fillMaxSize()) {
             // Background image from network
             Image(
                 painter = rememberAsyncImagePainter(newsDetailScreenConfiguration.newsModel.urlToImage),
                 contentDescription = "Top Headlines",
                 contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(300.dp)
-                    .background(Color.Black)
-                    .alpha(0.5f)
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(300.dp)
+                        .background(Color.Black)
+                        .alpha(0.5f),
             )
 
             // Top AppBar items
             Row(
-                modifier = Modifier
-                    .padding(16.dp)
-                    .fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .padding(16.dp)
+                        .fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
+                verticalAlignment = Alignment.Top,
             ) {
-                Box(modifier = Modifier.clickable {
-                    (viewModel as NewsDetailViewModel).onBackClick()
-                }) {
+                Box(
+                    modifier =
+                        Modifier.clickable {
+                            (viewModel as NewsDetailViewModel).onBackClick()
+                        },
+                ) {
                     Image(
                         painter = painterResource(ResourceWrapper.DrawableResource.backArrow),
                         contentDescription = "Back Arrow",
@@ -89,37 +95,38 @@ class NewsDetailScreen(private val newsDetailScreenConfiguration: NewsDetailScre
             }
 
             Column(
-                modifier = Modifier.padding(
-                    top = 140.dp,
-                    bottom = 16.dp,
-                    start = 16.dp,
-                    end = 16.dp
-                )
+                modifier =
+                    Modifier.padding(
+                        top = 140.dp,
+                        bottom = 16.dp,
+                        start = 16.dp,
+                        end = 16.dp,
+                    ),
             ) {
                 Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFF4D5DFA))
-                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                    modifier =
+                        Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(Color(0xFF4D5DFA))
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
                 ) {
                     Column {
                         Text(
                             newsDetailScreenConfiguration.newsModel.category,
                             color = Color.White,
                             style = h4Normal(),
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-
                 Text(
                     text = newsDetailScreenConfiguration.newsModel.title,
                     style = h3Medium(),
                     color = white(),
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -127,37 +134,38 @@ class NewsDetailScreen(private val newsDetailScreenConfiguration: NewsDetailScre
 
             // Overlay content
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 260.dp)
-                    .background(
-                        color = Color.White,
-                        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-                    )
-                    .padding(16.dp)
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 260.dp)
+                        .background(
+                            color = Color.White,
+                            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                        ).padding(16.dp),
             ) {
-
                 Text(
                     text = "Content",
                     style = h4Normal(),
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
                 )
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState()),
                 ) {
                     Text(
-                        text = newsDetailScreenConfiguration.newsModel.content.plus(
-                            "\n${newsDetailScreenConfiguration.newsModel.content}"
-                        ).plus(
-                            "\n${newsDetailScreenConfiguration.newsModel.content}"
-                        ),
+                        text =
+                            newsDetailScreenConfiguration.newsModel.content
+                                .plus(
+                                    "\n${newsDetailScreenConfiguration.newsModel.content}",
+                                ).plus(
+                                    "\n${newsDetailScreenConfiguration.newsModel.content}",
+                                ),
                         style = h4Normal(),
-                        color = tertiaryDark()
+                        color = tertiaryDark(),
                     )
                 }
-
             }
         }
     }

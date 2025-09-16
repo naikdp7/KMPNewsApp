@@ -4,14 +4,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import exception.AppError
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun <T> ResourceBuilder(
     resource: State<Resource<T>>,
-    onLoading:@Composable () -> Unit = {},
-    onNone:@Composable () -> Unit = {},
-    onReloading:@Composable () -> Unit = {},
+    onLoading: @Composable () -> Unit = {},
+    onNone: @Composable () -> Unit = {},
+    onReloading: @Composable () -> Unit = {},
     onSuccess: @Composable (T) -> Unit = {},
-    onError:@Composable (AppError) -> Unit = {}
+    onError: @Composable (AppError) -> Unit = {},
 ) {
     when (resource.value) {
         is Resource.Loading -> {

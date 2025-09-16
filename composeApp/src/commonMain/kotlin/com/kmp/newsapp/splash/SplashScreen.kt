@@ -32,30 +32,26 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.getKoin
 import primaryMedium
 
-
-class SplashScreen : BaseScreen<SplashViewModel>() {
-    @Composable
-    override fun initViewModel(): SplashViewModel {
-        val viewModel = currentNavigator().getNavigatorScreenModel<SplashViewModel>()
-        return viewModel
-    }
+class SplashScreen(
+    private val splashViewModel: SplashViewModel,
+) : BaseScreen<SplashViewModel>() {
+    override fun initViewModel(): SplashViewModel = splashViewModel
 
     @Composable
     override fun buildView(
         viewModel: SplashViewModel,
-        paddingValues: PaddingValues?
+        paddingValues: PaddingValues?,
     ) {
         val timerCompleted by viewModel.uiState.collectAsState()
         timerCompleted.apply {
-            if (this) {
-                viewModel.onTimerCompleted()
-                viewModel.navigateToDashboardScreen()
-            }
+            viewModel.onTimerCompleted()
+            viewModel.navigateToDashboardScreen()
         }
         Box(
-            modifier = Modifier.fillMaxHeight().fillMaxWidth().background(
-                color = primaryMedium()
-            ),
+            modifier =
+                Modifier.fillMaxHeight().fillMaxWidth().background(
+                    color = primaryMedium(),
+                ),
         ) {
             Column(
                 modifier = Modifier.fillMaxHeight().fillMaxWidth(),
@@ -71,9 +67,53 @@ class SplashScreen : BaseScreen<SplashViewModel>() {
                 Text(
                     stringResource(ResourceWrapper.StringResource.newsNode),
                     color = Color.White,
-                    style = h1Bold()
+                    style = h1Bold(),
                 )
             }
         }
     }
 }
+// class SplashScreen : BaseScreen<SplashViewModel>() {
+//    @Composable
+//    override fun initViewModel(): SplashViewModel {
+//        val viewModel = SplashViewModel();
+//        return viewModel
+//    }
+//
+//    @Composable
+//    override fun buildView(
+//        viewModel: SplashViewModel,
+//        paddingValues: PaddingValues?
+//    ) {
+//        val timerCompleted by viewModel.uiState.collectAsState()
+//        timerCompleted.apply {
+//            if (this) {
+//                viewModel.onTimerCompleted()
+//                viewModel.navigateToDashboardScreen()
+//            }
+//        }
+//        Box(
+//            modifier = Modifier.fillMaxHeight().fillMaxWidth().background(
+//                color = primaryMedium()
+//            ),
+//        ) {
+//            Column(
+//                modifier = Modifier.fillMaxHeight().fillMaxWidth(),
+//                verticalArrangement = Arrangement.Center,
+//                horizontalAlignment = Alignment.CenterHorizontally,
+//            ) {
+//                Image(
+//                    painter = painterResource(ResourceWrapper.DrawableResource.logoIcon),
+//                    contentDescription = "App Logo",
+//                    modifier = Modifier.height(96.dp).width(96.dp),
+//                )
+//                Spacer(modifier = Modifier.height(24.dp))
+//                Text(
+//                    stringResource(ResourceWrapper.StringResource.newsNode),
+//                    color = Color.White,
+//                    style = h1Bold()
+//                )
+//            }
+//        }
+//    }
+// }
